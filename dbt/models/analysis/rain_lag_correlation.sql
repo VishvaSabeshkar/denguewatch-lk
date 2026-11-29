@@ -1,4 +1,4 @@
-{{ config(materialized='table', schema='analysis') }}
+{{ config(materialized='table', schema='analysis', tags=['analysis']) }}
 
 with weeks as (
     select district, week_start, cases
