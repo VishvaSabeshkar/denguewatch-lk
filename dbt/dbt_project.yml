@@ -19,3 +19,7 @@ models:
     marts:
       +schema: marts
       +materialized: table   # real tables: fast for the dashboard
+
+seeds:
+  denguewatch:
+    +schema: seeds

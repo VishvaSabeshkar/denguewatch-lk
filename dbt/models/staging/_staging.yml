@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: stg_districts
+    description: "The 25 official districts."
+    columns:
+      - name: district
+        data_tests: [unique, not_null]
+
+  - name: stg_weather_daily
+    description: "Daily weather per district."
+    columns:
+      - name: district
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_districts')
+                field: district
+
+  - name: stg_dengue_weekly
+    description: "Weekly dengue cases per health region, mapped to official districts."
+    columns:
+      - name: district
+        description: "NULL here means a spelling missing from region_aliases.csv"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_districts')
+                field: district
+      - name: week_start
+        data_tests: [not_null]
+      - name: week_end
+        data_tests: [not_null]
