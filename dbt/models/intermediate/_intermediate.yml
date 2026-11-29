@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_endemic_channel
+    description: "Endemic channel per district-week: median and 75th percentile of the same district, same season, previous years."
+    columns:
+      - name: situation_level
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Low', 'Moderate', 'High', 'Insufficient history']
+      - name: district
+        data_tests: [not_null]

@@ -15,11 +15,19 @@ models:
   denguewatch:
     staging:
       +schema: staging
-      +materialized: view    # cheap: just a saved query, always up to date
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
     marts:
       +schema: marts
-      +materialized: table   # real tables: fast for the dashboard
+      +materialized: table
 
 seeds:
   denguewatch:
     +schema: seeds
+
+vars:
+  baseline_years: 5      # how many past years form the "normal range"
+  high_min_cases: 10     # 'High' needs at least this many cases (protects small districts)
+  min_baseline_values: 10  # need at least this many past values to judge
