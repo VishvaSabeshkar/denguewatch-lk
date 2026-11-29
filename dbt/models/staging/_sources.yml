@@ -1,0 +1,31 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Raw data loaded by Airflow, exactly as each source gave it."
+    tables:
+      - name: districts
+        description: "The 25 districts with main-town coordinates."
+        columns:
+          - name: district
+            data_tests: [unique, not_null]
+
+      - name: weather_daily
+        description: "Daily weather per district from Open-Meteo (CC BY 4.0)."
+        columns:
+          - name: district
+            data_tests: [not_null]
+          - name: day
+            data_tests: [not_null]
+
+      - name: dengue_weekly
+        description: "Weekly dengue cases per health region (denguedatahub; later also WER PDFs)."
+        columns:
+          - name: district
+            data_tests: [not_null]
+          - name: cases
+            data_tests: [not_null]
+
+      - name: wer_files
+        description: "Downloaded Weekly Epidemiological Report PDFs."

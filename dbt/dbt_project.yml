@@ -1,0 +1,21 @@
+name: denguewatch
+version: "1.0.0"
+profile: denguewatch
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  denguewatch:
+    staging:
+      +schema: staging
+      +materialized: view    # cheap: just a saved query, always up to date
+    marts:
+      +schema: marts
+      +materialized: table   # real tables: fast for the dashboard

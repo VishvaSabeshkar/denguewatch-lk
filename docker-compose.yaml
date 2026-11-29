@@ -22,7 +22,8 @@ services:
 
   # 🌬️ Airflow 3.4 in "standalone" mode: all components in one container
   airflow:
-    image: apache/airflow:3.4.0
+    build: .                         # build our own image from the Dockerfile
+    image: denguewatch-airflow:3.4.0
     container_name: denguewatch-airflow
     command: standalone
     user: "${AIRFLOW_UID:-50000}:0"
@@ -36,6 +37,12 @@ services:
       AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: 30       # spot new DAG files every 30s
       # Connection "dengue_db" → our warehouse database (used by DAGs later)
       AIRFLOW_CONN_DENGUE_DB: postgresql://dengue:dengue_local@postgres:5432/warehouse
+      # dbt settings (used by profiles.yml)
+      DBT_HOST: postgres
+      DBT_USER: dengue
+      DBT_PASSWORD: dengue_local
+      DBT_PROFILES_DIR: /opt/airflow/dbt
+      DBT_PROJECT_DIR: /opt/airflow/dbt
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./airflow/logs:/opt/airflow/logs
@@ -43,6 +50,7 @@ services:
       - ./airflow/config:/opt/airflow/config
       - ./data:/opt/airflow/data:ro
       - ./data/wer_pdfs:/opt/airflow/wer_pdfs
+      - ./dbt:/opt/airflow/dbt
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
