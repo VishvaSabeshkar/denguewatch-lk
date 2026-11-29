@@ -47,8 +47,8 @@ select
 
     case
         when coalesce(b.baseline_n, 0) < {{ var('min_baseline_values') }} then 'Insufficient history'
-        when w.cases > b.baseline_p75
-         and w.cases >= {{ var('high_min_cases') }}                       then 'High'
+        when w.cases < {{ var('min_cases_for_alert') }}                    then 'Low'  -- too few cases to call it unusual
+        when w.cases > b.baseline_p75                                      then 'High'
         when w.cases > b.baseline_median                                   then 'Moderate'
         else 'Low'
     end as situation_level

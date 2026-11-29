@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: dim_districts
+    description: "The 25 official districts."
+    columns:
+      - name: district
+        data_tests: [unique, not_null]
+
+  - name: fct_district_week
+    description: "One row per district per week (2010+): dengue cases and rainfall."
+    columns:
+      - name: district
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_districts')
+                field: district
+      - name: week_start
+        data_tests: [not_null]
+      - name: cases
+        data_tests: [not_null]
+      - name: rain_mm_week
+        data_tests: [not_null]
+
+  - name: fct_district_week_risk
+    description: "Final weekly dengue risk per district: endemic channel + 2-week persistence. Rain alarm shown as a separate early-warning badge."
+    columns:
+      - name: district
+        data_tests: [not_null]
+      - name: risk_level
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Low', 'Watch', 'High', 'Insufficient history']
