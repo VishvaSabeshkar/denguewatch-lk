@@ -18,6 +18,7 @@ joined as (
         ec.week_start,
         ec.week_end,
         ec.cases,
+        ec.cases_2w_avg,
         ec.baseline_median,
         ec.baseline_p75,
         ec.times_normal,
@@ -56,9 +57,9 @@ select
 
     -- plain-English reason for the dashboard
     nullif(concat_ws('; ',
-        case when high_persistent                then 'cases well above normal for 2+ weeks'
-             when situation_level = 'High'       then 'cases well above normal this week'
-             when situation_level = 'Moderate'   then 'cases above normal'
+        case when high_persistent                then '2-week average well above normal for 2+ weeks'
+             when situation_level = 'High'       then '2-week average well above normal'
+             when situation_level = 'Moderate'   then '2-week average above normal'
         end,
         case when rain_alarm then 'heavy rain 7–11 weeks ago' end
     ), '') as risk_reason

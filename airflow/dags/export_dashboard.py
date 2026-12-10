@@ -23,7 +23,8 @@ def write_json(name: str, data) -> int:
     """Write to a .tmp file first, then rename → the website never sees a half-written file."""
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     tmp = OUT_DIR / f"{name}.tmp"
-    tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    tmp.write_text(json.dumps(data, ensure_ascii=False,
+                   separators=(",", ":")), encoding="utf-8")
     os.replace(tmp, OUT_DIR / name)  # atomic swap
     size = (OUT_DIR / name).stat().st_size
     print(f"Wrote {name}: {size / 1024:.1f} KB")
@@ -32,7 +33,8 @@ def write_json(name: str, data) -> int:
 
 @dag(
     dag_id="export_dashboard",
-    schedule=[MARTS_RISK],  # runs whenever transform_dbt refreshes the risk table
+    # runs whenever transform_dbt refreshes the risk table
+    schedule=[MARTS_RISK],
     start_date=pendulum.datetime(2026, 11, 1, tz=TZ),
     catchup=False,
     max_active_runs=1,
@@ -51,6 +53,7 @@ def export_dashboard():
                        r.week_start,
                        r.week_end,
                        r.cases,
+                       r.cases_2w_avg::float8      AS cases_2w_avg,
                        r.baseline_median::float8   AS baseline_median,
                        r.baseline_p75::float8      AS baseline_p75,
                        r.times_normal::float8      AS times_normal,
@@ -64,7 +67,8 @@ def export_dashboard():
             ) t;
         """)
         if len(rows) != 25:  # quality gate: never publish a map with missing districts
-            raise ValueError(f"latest.json would have {len(rows)} districts, expected 25")
+            raise ValueError(
+                f"latest.json would have {len(rows)} districts, expected 25")
         write_json("latest.json", rows)
         levels = {}
         for r in rows:
@@ -78,6 +82,7 @@ def export_dashboard():
                 SELECT district,
                        week_start,
                        cases,
+                       cases_2w_avg::float8    AS cases_2w_avg,
                        baseline_median::float8 AS baseline_median,
                        baseline_p75::float8    AS baseline_p75,
                        risk_level,
@@ -115,9 +120,11 @@ def export_dashboard():
             "levels_latest_week": latest["levels"],
             "history_rows": history_rows,
             "yearly_rows": yearly_rows,
-            "method": "Endemic channel per district (median and 75th percentile of the same "
-                      "season over the previous 5 years), High needs 2 consecutive weeks and "
-                      "at least 10 cases; rain 7-11 weeks earlier shown as a context badge.",
+            "method": "Endemic channel per district on a 2-week average of cases (this week and "
+                      "last week, to smooth out batch reporting), compared with the median and "
+                      "75th percentile of the same season over the previous 5 years. High needs "
+                      "2 consecutive weeks and at least 10 cases; rain 7-11 weeks earlier is "
+                      "shown as a context badge.",
             "disclaimer": "Risk signal from provisional weekly reports. Not a medical forecast.",
             "sources": [
                 {"name": "Epidemiology Unit, Ministry of Health, Sri Lanka (Weekly Epidemiological Reports)",
