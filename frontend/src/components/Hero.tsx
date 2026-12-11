@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import type { DistrictLatest, Meta } from '../types'
 import { formatNumber, formatTimestamp, formatWeek } from '../format'
 import { SriLankaMap } from './SriLankaMap'
+import { SectionLink } from './SectionLink'
 
 interface OrbitCard {
   value: string
@@ -50,12 +51,12 @@ export function Hero({ latest, meta }: { latest: DistrictLatest[]; meta: Meta })
       </p>
 
       <div className="hero-actions">
-        <a className="btn btn-dark" href="#districts">
+        <SectionLink to="districts" className="btn btn-dark">
           See your district →
-        </a>
-        <a className="btn btn-light" href="#how">
+        </SectionLink>
+        <SectionLink to="how-it-works" className="btn btn-light">
           How it works
-        </a>
+        </SectionLink>
       </div>
 
       <p className="map-label">

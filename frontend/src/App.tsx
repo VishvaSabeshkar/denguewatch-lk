@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { NavBar } from './components/NavBar'
 import { Hero } from './components/Hero'
+import { Districts } from './components/Districts'
 import { loadJson } from './data'
+import { scrollToSection, sectionFromPath } from './navigation'
 import type { DistrictLatest, Meta } from './types'
 
 type State =
@@ -20,6 +22,23 @@ export default function App() {
       )
   }, [])
 
+  // Opened at /districts (etc.)? Jump there once the page has rendered.
+  useEffect(() => {
+    if (state.status !== 'ready') return
+    const id = sectionFromPath(window.location.pathname)
+    if (id && id !== 'top') requestAnimationFrame(() => scrollToSection(id, false))
+  }, [state.status])
+
+  // Browser Back / Forward: scroll to the section in the URL
+  useEffect(() => {
+    const onPopState = () => {
+      const id = sectionFromPath(window.location.pathname)
+      if (id) scrollToSection(id)
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
   return (
     <>
       <NavBar />
@@ -28,7 +47,12 @@ export default function App() {
         {state.status === 'error' && (
           <p className="status error">Sorry, the data could not be loaded: {state.message}</p>
         )}
-        {state.status === 'ready' && <Hero latest={state.latest} meta={state.meta} />}
+        {state.status === 'ready' && (
+          <>
+            <Hero latest={state.latest} meta={state.meta} />
+            <Districts latest={state.latest} meta={state.meta} />
+          </>
+        )}
       </main>
     </>
   )

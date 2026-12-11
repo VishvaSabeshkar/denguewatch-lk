@@ -24,6 +24,19 @@ export function formatNumber(n: number): string {
   return number.format(Math.round(n))
 }
 
+// Like formatNumber, but keeps one decimal for small non-whole numbers (0.5 stays 0.5)
+export function formatCount(n: number): string {
+  if (n < 10 && !Number.isInteger(n)) return n.toFixed(1)
+  return formatNumber(n)
+}
+
+// 1.7 -> "1.7× normal", 39 -> "39× normal", null (normal is 0) -> "normally zero"
+export function formatTimesNormal(t: number | null): string {
+  if (t === null) return 'normally zero'
+  if (t >= 10) return `${Math.round(t)}× normal`
+  return `${t.toFixed(1)}× normal`
+}
+
 // CSS class suffix for a risk level: "high", "watch", "low" or "none"
 export function levelClass(level: RiskLevel): string {
   if (level === 'High') return 'high'

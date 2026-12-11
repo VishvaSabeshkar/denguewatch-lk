@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { SectionLink } from './SectionLink'
+import type { SectionId } from '../navigation'
 
-const LINKS = [
-  { href: '#districts', label: 'Districts' },
-  { href: '#trend', label: 'Trends' },
-  { href: '#know-dengue', label: 'Know dengue' },
-  { href: '#how', label: 'How it works' },
+const LINKS: { to: SectionId; label: string }[] = [
+  { to: 'districts', label: 'Districts' },
+  { to: 'trends', label: 'Trends' },
+  { to: 'know-dengue', label: 'Know dengue' },
+  { to: 'how-it-works', label: 'How it works' },
 ]
 
 function MenuIcon() {
@@ -32,15 +34,15 @@ export function NavBar() {
   return (
     <header className="nav-wrap">
       <nav className="nav" aria-label="Main">
-        <a className="brand" href="#top" onClick={close}>
+        <SectionLink to="top" className="brand" onNavigate={close}>
           <span aria-hidden="true">🦟</span> DengueWatch <span className="brand-accent">LK</span>
-        </a>
+        </SectionLink>
 
         <div id="nav-links" className={`nav-links${open ? ' is-open' : ''}`}>
           {LINKS.map((link) => (
-            <a key={link.href} href={link.href} onClick={close}>
+            <SectionLink key={link.to} to={link.to} onNavigate={close}>
               {link.label}
-            </a>
+            </SectionLink>
           ))}
         </div>
 
