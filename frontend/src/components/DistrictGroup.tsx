@@ -16,9 +16,10 @@ const MEANING: Record<RiskLevel, string> = {
 interface Props {
   level: RiskLevel
   districts: DistrictLatest[]
+  onSelect?: (district: string) => void
 }
 
-export function DistrictGroup({ level, districts }: Props) {
+export function DistrictGroup({ level, districts, onSelect }: Props) {
   const [open, setOpen] = useState(false)
   const gridId = useId()
 
@@ -40,10 +41,12 @@ export function DistrictGroup({ level, districts }: Props) {
 
       <div className="district-grid" id={gridId}>
         {first.map((d) => (
-          <DistrictCard key={d.district} d={d} />
+          <DistrictCard key={d.district} d={d} onSelect={onSelect} />
         ))}
         {open &&
-          rest.map((d, i) => <DistrictCard key={d.district} d={d} index={i} entering />)}
+          rest.map((d, i) => (
+            <DistrictCard key={d.district} d={d} index={i} entering onSelect={onSelect} />
+          ))}
       </div>
 
       {rest.length > 0 && (

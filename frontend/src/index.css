@@ -546,7 +546,7 @@ button:focus-visible {
 
 /* Sections */
 .section {
-  padding-top: 96px;
+  padding-top: 60px;
 }
 
 .section-heading {
@@ -743,7 +743,7 @@ button:focus-visible {
 
 @media (max-width: 600px) {
   .section {
-    padding-top: 72px;
+    padding-top: 60px;
   }
 
   .dc-stats strong {
@@ -1008,5 +1008,207 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .eyebrow-dot {
     animation: none;
+  }
+}
+
+/* =====================================================
+   Round 3: trends section, chart, "View trend" link
+   ===================================================== */
+
+/* "View trend →" on district cards */
+.dc-link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--red-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.dc-link:hover {
+  text-decoration: underline;
+}
+
+/* District picker */
+.trend-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.trend-controls label {
+  font-weight: 600;
+}
+
+.select {
+  appearance: none;
+  padding: 10px 42px 10px 18px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--white)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232b1d17' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat right 16px center;
+  border: 1px solid var(--peach);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* Quick numbers */
+.trend-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.trend-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  background: var(--white);
+  border: 1px solid var(--peach);
+  border-radius: var(--radius);
+}
+
+.trend-stat strong {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-stat span {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+/* Chart card */
+.chart-card {
+  margin-top: 16px;
+  padding: 20px 12px 16px;
+  background: var(--white);
+  border: 1px solid var(--peach);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.chart-empty {
+  margin: 0;
+  padding: 120px 16px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.chart-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  background: var(--white);
+  border: 1px solid var(--peach);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.lg {
+  display: inline-block;
+  width: 18px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.lg-avg {
+  height: 3px;
+  background: #f62440;
+}
+
+.lg-cases {
+  height: 2px;
+  background: #b9a597;
+}
+
+.lg-band {
+  height: 10px;
+  background: #ffe5bf;
+  border-radius: 2px;
+}
+
+.lg-gap {
+  height: 3px;
+  background: repeating-linear-gradient(90deg, #f62440 0 5px, transparent 5px 9px);
+}
+
+@media (max-width: 700px) {
+  .trend-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Customizable dropdown list (Chrome/Edge; other browsers keep their normal list) */
+@supports (appearance: base-select) {
+  .select,
+  .select::picker(select) {
+    appearance: base-select;
+  }
+
+  /* Hide the browser's own arrow: we already draw ours */
+  .select::picker-icon {
+    display: none;
+  }
+
+  /* The open list: white, rounded, red scrollbar */
+  .select::picker(select) {
+    margin-top: 6px;
+    max-height: 320px;
+    padding: 6px;
+    background: var(--white);
+    border: 1px solid var(--peach);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    scrollbar-width: thin;
+    scrollbar-color: var(--red) transparent;
+  }
+
+  .select option {
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+
+  .select option::checkmark {
+    display: none;
+  }
+
+  .select option:hover,
+  .select option:focus-visible {
+    color: var(--red-text);
+    background: var(--high-bg);
+  }
+
+  /* Selected district: white on red (darker red, so the text stays readable) */
+  .select option:checked {
+    color: var(--white);
+    background: var(--red-text);
+    font-weight: 700;
   }
 }

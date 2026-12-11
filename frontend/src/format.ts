@@ -20,6 +20,11 @@ export function formatTimestamp(iso: string): string {
   return fullDate.format(new Date(iso))
 }
 
+// "2026-06-29" -> "29 Jun 2026" (date only, no time-zone shift)
+export function formatDay(iso: string): string {
+  return fullDate.format(parseDate(iso))
+}
+
 export function formatNumber(n: number): string {
   return number.format(Math.round(n))
 }

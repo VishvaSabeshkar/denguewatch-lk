@@ -9,9 +9,10 @@ const ORDER: RiskLevel[] = ['High', 'Watch', 'Low', 'Insufficient history']
 interface Props {
   latest: DistrictLatest[]
   meta: Meta
+  onSelectDistrict: (district: string) => void
 }
 
-export function Districts({ latest, meta }: Props) {
+export function Districts({ latest, meta, onSelectDistrict }: Props) {
   // High -> Watch -> Low; within a level, the biggest 2-week average first
   const sorted = useMemo(
     () =>
@@ -44,7 +45,12 @@ export function Districts({ latest, meta }: Props) {
 
       <div className="groups">
         {groups.map((g) => (
-          <DistrictGroup key={g.level} level={g.level} districts={g.districts} />
+          <DistrictGroup
+            key={g.level}
+            level={g.level}
+            districts={g.districts}
+            onSelect={onSelectDistrict}
+          />
         ))}
       </div>
     </section>

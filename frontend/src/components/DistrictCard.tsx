@@ -8,11 +8,12 @@ interface Props {
   d: DistrictLatest
   index?: number // position among revealed cards (for a staggered fade-in)
   entering?: boolean // true for cards revealed by "Show more"
+  onSelect?: (district: string) => void // "View trend" click
 }
 
 const MAX_TILT = 8 // degrees
 
-export function DistrictCard({ d, index = 0, entering = false }: Props) {
+export function DistrictCard({ d, index = 0, entering = false, onSelect }: Props) {
   const ref = useRef<HTMLElement>(null)
 
   // Tilt towards the mouse: -0.5..0.5 across the card -> -8..8 degrees
@@ -68,6 +69,12 @@ export function DistrictCard({ d, index = 0, entering = false }: Props) {
 
       <p className="dc-ratio">{formatTimesNormal(d.times_normal)}</p>
       {d.risk_reason && <p className="dc-reason">{d.risk_reason}</p>}
+
+      {onSelect && (
+        <button type="button" className="dc-link" onClick={() => onSelect(d.district)}>
+          View trend →
+        </button>
+      )}
     </article>
   )
 }

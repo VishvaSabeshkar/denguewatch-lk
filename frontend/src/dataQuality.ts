@@ -3,7 +3,7 @@ import type { HistoryRow } from './types'
 const DAY = 24 * 60 * 60 * 1000
 
 // "2026-09-21" -> milliseconds at midnight UTC (immune to the visitor's time zone)
-function utcDay(iso: string): number {
+export function utcDay(iso: string): number {
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
   return Date.UTC(y, m - 1, d)
 }
