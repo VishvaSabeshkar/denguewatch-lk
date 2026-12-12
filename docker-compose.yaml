@@ -43,6 +43,9 @@ services:
       DBT_PASSWORD: dengue_local
       DBT_PROFILES_DIR: /opt/airflow/dbt
       DBT_PROJECT_DIR: /opt/airflow/dbt
+      # GitHub publishing (token lives only in .env, never committed)
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      GITHUB_REPO: ${GITHUB_REPO}
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./airflow/logs:/opt/airflow/logs
@@ -51,7 +54,7 @@ services:
       - ./data:/opt/airflow/data:ro
       - ./data/wer_pdfs:/opt/airflow/wer_pdfs
       - ./dbt:/opt/airflow/dbt
-      - ./frontend/public/data:/opt/airflow/dashboard_data
+      - ./exports/dashboard_data:/opt/airflow/dashboard_data
       - ./scripts:/opt/airflow/scripts:ro
     ports:
       - "127.0.0.1:8080:8080"

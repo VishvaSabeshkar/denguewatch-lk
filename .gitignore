@@ -240,3 +240,6 @@ denguewatch-interview-runbook.txt
 # Local workspace files
 Screenshot 2026-12-12 220055.png
 desktop.ini
+
+# Airflow's local dashboard export (published to GitHub by the publish_dashboard DAG)
+exports/
