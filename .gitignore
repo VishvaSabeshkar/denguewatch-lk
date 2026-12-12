@@ -233,3 +233,6 @@ frontend/node_modules/
 frontend/dist/
 data/wer_pdfs/
 dbt/.user.yml
+
+# Personal interview notes (kept local, not published)
+denguewatch-interview-runbook.txt
