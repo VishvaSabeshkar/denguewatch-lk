@@ -4,7 +4,8 @@ Publish the dashboard JSON to GitHub, so Vercel redeploys the live website.
 Runs whenever export_dashboard updates the DASHBOARD_JSON asset.
 Uses the GitHub API with a fine-grained token (this repo only, Contents read/write),
 stored in .env as GITHUB_TOKEN. Makes ONE commit with only the files that changed,
-and no commit at all if nothing changed.
+and no commit at all if the dengue data did not change (a new export timestamp
+in meta.json alone is not a reason to publish).
 """
 import base64
 import hashlib
@@ -111,11 +112,16 @@ def publish_dashboard():
             changes.append({"path": path, "mode": "100644",
                            "type": "blob", "sha": blob["sha"]})
 
-        if not changes:
-            print("No changes: the website data on GitHub is already up to date.")
+        # meta.json always differs (it holds the export time), so only publish
+        # when real dengue data changed: latest, history or yearly
+        data_changed = [
+            c for c in changes if not c["path"].endswith("/meta.json")]
+        if not data_changed:
+            print("No changes: the dengue data on GitHub is already up to date "
+                  "(only the export timestamp differs).")
             return "no changes"
 
-        # One commit with all changed files, then move the branch to it
+        # One commit with all changed files (data + meta), then move the branch to it
         week = json.loads(contents["meta.json"]).get(
             "latest_week_start", "unknown week")
         new_tree = call("POST", f"{base}/git/trees",
