@@ -2,8 +2,6 @@ import type { Meta } from '../types'
 import { SectionLink } from './SectionLink'
 
 const AUTHOR = 'Sabeshkar S R'
-const GITHUB_URL = 'https://github.com/YOUR-GITHUB-USERNAME/denguewatch-lk'
-const LINKEDIN_URL = 'https://www.linkedin.com/in/YOUR-LINKEDIN-ID'
 
 // Required credit for the district map (ODbL licence)
 const MAP_SOURCE = {
