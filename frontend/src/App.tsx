@@ -3,9 +3,13 @@ import { NavBar } from './components/NavBar'
 import { Hero } from './components/Hero'
 import { Districts } from './components/Districts'
 import { Trends } from './components/Trends'
+import { KnowDengue } from './components/KnowDengue'
+import { Numbers } from './components/Numbers'
+import { HowItWorks } from './components/HowItWorks'
+import { Footer } from './components/Footer'
 import { loadJson } from './data'
 import { goToSection, scrollToSection, sectionFromPath } from './navigation'
-import type { DistrictLatest, HistoryRow, Meta } from './types'
+import type { DistrictLatest, HistoryRow, Meta, YearlyRow } from './types'
 
 type State =
   | { status: 'loading' }
@@ -15,6 +19,7 @@ type State =
 export default function App() {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [history, setHistory] = useState<HistoryRow[]>([])
+  const [yearly, setYearly] = useState<YearlyRow[]>([])
   const [selected, setSelected] = useState<string | null>(null)
 
   // Main data first, so the page appears quickly
@@ -31,6 +36,13 @@ export default function App() {
     loadJson<HistoryRow[]>('data/history.json')
       .then(setHistory)
       .catch(() => setHistory([]))
+  }, [])
+
+  // Yearly totals for "Dengue in numbers"
+  useEffect(() => {
+    loadJson<YearlyRow[]>('data/yearly.json')
+      .then(setYearly)
+      .catch(() => setYearly([]))
   }, [])
 
   // Opened at /districts (etc.)? Jump there once the page has rendered.
@@ -69,9 +81,13 @@ export default function App() {
             <Hero latest={state.latest} meta={state.meta} />
             <Districts latest={state.latest} meta={state.meta} onSelectDistrict={showTrend} />
             <Trends latest={state.latest} history={history} selected={selected} onChange={setSelected} />
+            <KnowDengue />
+            <Numbers yearly={yearly} meta={state.meta} />
+            <HowItWorks />
           </>
         )}
       </main>
+      <Footer meta={state.status === 'ready' ? state.meta : null} />
     </>
   )
 }

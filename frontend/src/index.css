@@ -1212,3 +1212,452 @@ button:focus-visible {
     font-weight: 700;
   }
 }
+
+/* =====================================================
+   Round 4: Know dengue
+   ===================================================== */
+
+.know-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px;
+  background: var(--white);
+  border: 1px solid var(--peach);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.info-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.info-card h3 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+
+.info-card p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* Lists with small red dots */
+.dot-list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dot-list li {
+  position: relative;
+  padding: 3px 0 3px 18px;
+}
+
+.dot-list li::before {
+  content: '';
+  position: absolute;
+  top: 0.75em;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+/* Warning signs */
+.warning-callout {
+  margin-top: 24px;
+  padding: 24px;
+  background: var(--high-bg);
+  border: 1px solid #f7b8c1;
+  border-left: 6px solid var(--red-text);
+  border-radius: var(--radius);
+}
+
+.warning-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.warning-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--white);
+  background: var(--red-text);
+  border-radius: 50%;
+}
+
+.warning-head h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--red-text);
+}
+
+.warning-head p {
+  margin: 4px 0 0;
+}
+
+.warning-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.warning-list li {
+  padding: 10px 14px;
+  font-weight: 600;
+  background: var(--white);
+  border-radius: 10px;
+}
+
+/* Prevention */
+.subhead {
+  margin: 56px 0 0;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.prevent-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.prevent-card {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  background: var(--white);
+  border: 1px solid var(--peach);
+  border-radius: var(--radius);
+}
+
+.prevent-icon {
+  flex: none;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.prevent-card h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.prevent-card p {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+/* Sources line */
+.sources {
+  max-width: 820px;
+  margin: 32px auto 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.sources a {
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .know-grid,
+  .prevent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .know-grid,
+  .prevent-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .warning-callout {
+    padding: 18px;
+  }
+}
+
+/* =====================================================
+   Round 5: Dengue in numbers
+   ===================================================== */
+
+.fact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  background: var(--white);
+  border: 1px solid var(--peach);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.fact strong {
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.fact span {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.fact-high {
+  background: var(--high-bg);
+  border-color: #f7b8c1;
+}
+
+.fact-high strong {
+  color: var(--red-text);
+}
+
+/* Bar legend swatches */
+.lg-bar,
+.lg-bar-peak,
+.lg-bar-partial {
+  height: 10px;
+  border-radius: 2px;
+}
+
+.lg-bar {
+  background: #ffcf99;
+}
+
+.lg-bar-peak {
+  background: #f62440;
+}
+
+.lg-bar-partial {
+  background: #ffcf99;
+  opacity: 0.55;
+}
+
+@media (max-width: 900px) {
+  .fact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .fact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =====================================================
+   Round 6: How it works
+   ===================================================== */
+
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Dashed line connecting the three steps */
+.steps::before {
+  content: '';
+  position: absolute;
+  top: 28px;
+  left: 16%;
+  right: 16%;
+  border-top: 2px dashed var(--peach);
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  text-align: center;
+}
+
+.step-num {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--red-text);
+  background: var(--high-bg);
+  border: 4px solid var(--cream);
+  border-radius: 50%;
+}
+
+.step-icon {
+  margin-top: 8px;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.step h3 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+}
+
+.step p {
+  max-width: 320px;
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 800px) {
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .steps::before {
+    display: none;
+  }
+}
+
+/* =====================================================
+   Round 7: Footer
+   ===================================================== */
+
+.footer {
+  margin-top: 48px;
+  color: #efe6dc;
+  background: var(--ink);
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 40px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 56px 24px 40px;
+}
+
+.footer p {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+}
+
+.footer .brand {
+  color: var(--cream);
+}
+
+.footer .brand-accent {
+  color: var(--red);
+}
+
+.footer-disclaimer {
+  color: #cbbdb0;
+}
+
+.footer-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--peach);
+}
+
+.footer-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.footer-list li + li {
+  margin-top: 8px;
+}
+
+.footer a {
+  color: var(--cream);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 229, 191, 0.4);
+  text-underline-offset: 3px;
+}
+
+.footer a:hover {
+  text-decoration-color: var(--peach);
+}
+
+.footer-links {
+  display: flex;
+  gap: 16px;
+}
+
+.footer-links li + li {
+  margin-top: 0;
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 18px 24px 28px;
+  font-size: 0.85rem;
+  color: #cbbdb0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.footer-bottom a {
+  text-decoration: none;
+}
+
+/* Keyboard focus on the dark background */
+.footer a:focus-visible {
+  outline-color: var(--peach);
+}
+
+@media (max-width: 800px) {
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
