@@ -49,6 +49,23 @@ This was introduced after some districts were found to report in batches, altern
 
 The 10-case floor prevents noise in low-incidence districts (for example, 3 cases against a normal of 1). All thresholds are dbt variables in `dbt_project.yml` (`baseline_years`, `min_cases_for_alert`, `min_baseline_values`, `rain_lag_min_weeks`, `rain_lag_max_weeks`).
 
+The levels are decided in this order:
+
+```mermaid
+flowchart TD
+    start["One district, one week"] --> hist{"At least 10<br/>baseline values?"}
+    hist -- no --> ih["Insufficient history"]
+    hist -- yes --> floor{"2-week average<br/>at least 10 cases?"}
+    floor -- no --> low["Low"]
+    floor -- yes --> med{"Above the median?"}
+    med -- no --> low
+    med -- yes --> p75{"Above the<br/>75th percentile?"}
+    p75 -- no --> watch["Watch"]
+    p75 -- yes --> prev{"Did the week before also<br/>pass all of these checks?"}
+    prev -- no --> watch
+    prev -- yes --> high["High"]
+```
+
 ### 3.4 Rainfall context
 
 Rainfall 7–11 weeks earlier is compared with the district's own seasonal 75th percentile. It is recorded as context and **does not change the risk level** (see section 5.3).
