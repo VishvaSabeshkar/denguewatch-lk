@@ -8,7 +8,7 @@ import pytest
 from denguewatch_lib import wer_parser as wp
 from denguewatch_lib.wer_parser import (
     RDHS_REGIONS, WerOutOfScope, WerParseError, _match_row, _resolve_name,
-    is_copy_of, parse_week, parse_wer,
+    find_copy_weeks, is_copy_of, parse_week, parse_wer,
 )
 
 PDF_DIR = Path("/opt/airflow/wer_pdfs/2026")
@@ -42,6 +42,24 @@ def test_first_report_covering_last_year_is_out_of_scope():
     text = page_text("Vol. 53 No. 01", "20th – 26th Dec 2025 (52nd Week)")
     with pytest.raises(WerOutOfScope):
         parse_week(text)
+
+
+@pytest.mark.parametrize(
+    "vol_no, title, expected",
+    [
+        # the first 2027 reports cover the last weeks of 2026 (2026 has 53 ISO weeks)
+        ("Vol. 54 No. 01", "21st – 27th Dec 2026 (52nd Week)",
+         (2026, 52, date(2026, 12, 21))),
+        ("Vol. 54 No. 02", "28th Dec – 03rd Jan 2027 (53rd Week)",
+         (2026, 53, date(2026, 12, 28))),
+        ("Vol. 54 No. 03", "04th – 10th Jan 2027 (1st Week)",
+         (2027, 1, date(2027, 1, 4))),
+    ],
+)
+def test_reports_around_new_year_2027(vol_no, title, expected):
+    year, week, start, _, _, warnings = parse_week(page_text(vol_no, title))
+    assert (year, week, start) == expected
+    assert warnings == []
 
 
 def test_title_date_that_disagrees_with_the_week_fails():
@@ -124,6 +142,30 @@ def test_different_week_is_not_a_copy():
 
 def test_all_zero_weeks_are_not_called_a_copy():
     assert is_copy_of(week([0, 0, 0]), week([0, 0, 0])) is False
+
+
+# --- find_copy_weeks: which weeks are left out -----------------------------------
+
+def dated_week(year, week_no, cases):
+    return week(cases) | {
+        "year": year, "week": week_no, "week_start": date.fromisocalendar(year, week_no, 1),
+    }
+
+
+def test_copy_inside_a_year_is_found():
+    weeks = [dated_week(2026, 25, [5, 9]), dated_week(2026, 26, [5, 9]),
+             dated_week(2026, 27, [6, 9])]
+    assert find_copy_weeks(weeks) == {(2026, 26)}
+
+
+def test_copy_across_new_year_is_found():
+    weeks = [dated_week(2026, 53, [5, 9]), dated_week(2027, 1, [5, 9])]
+    assert find_copy_weeks(weeks) == {(2027, 1)}
+
+
+def test_same_numbers_after_a_gap_are_not_a_copy():
+    weeks = [dated_week(2026, 25, [5, 9]), dated_week(2026, 27, [5, 9])]
+    assert find_copy_weeks(weeks) == set()
 
 
 # --- parse_wer: full validation, with the PDF reader replaced by fake lines ------

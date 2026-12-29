@@ -5,7 +5,7 @@ from airflow.providers.postgres.hooks.postgres import PostgresHook
 from airflow.sdk import dag, task
 
 from denguewatch_lib.assets import RAW_DENGUE, WER_PDFS
-from denguewatch_lib.wer_parser import WerOutOfScope, is_copy_of, parse_wer
+from denguewatch_lib.wer_parser import WerOutOfScope, find_copy_weeks, parse_wer
 
 CONN_ID = "dengue_db"
 PDF_DIR = Path("/opt/airflow/wer_pdfs")
@@ -60,13 +60,7 @@ def load_wer_dengue():
         if len(keys) != len(set(keys)):
             raise ValueError(f"Two reports claim the same week: {keys}")
 
-        copies = {
-            (cur["year"], cur["week"])
-            for prev, cur in zip(weeks, weeks[1:])
-            if cur["year"] == prev["year"]
-            and cur["week"] == prev["week"] + 1
-            and is_copy_of(prev, cur)
-        }
+        copies = find_copy_weeks(weeks)
         for year, week in sorted(copies):
             print(
                 f"COPY {year}-W{week:02d}: identical to the previous week -> NOT loaded")

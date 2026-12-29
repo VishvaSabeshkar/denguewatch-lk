@@ -9,6 +9,7 @@ from airflow.sdk import Param, dag, get_current_context, task
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 
 from denguewatch_lib.assets import WER_PDFS
+from denguewatch_lib.wer_parser import FIRST_WER_YEAR
 
 CONN_ID = "dengue_db"
 TZ = "Asia/Colombo"
@@ -52,6 +53,33 @@ CREATE_TABLE_SQL = """
         note           TEXT
     );
 """
+
+
+def years_to_check(requested, today) -> list[int]:
+    """
+    The year asked for in the trigger form, or this year and last year.
+    Last year is included because its final reports can appear (or the site can come back)
+    after New Year. Years before FIRST_WER_YEAR come from the historical dataset.
+    """
+    if requested:
+        return [requested]
+    return [year for year in (today.year - 1, today.year) if year >= FIRST_WER_YEAR]
+
+
+def match_reports(html: str, years: list[int]) -> list[dict]:
+    """English report links on the list page for these years, oldest first."""
+    year_of_volume = {year - 1973: year for year in years}  # Vol 53 = 2026
+    found = {}
+    for href, vol, num in LINK_RE.findall(html):
+        year = year_of_volume.get(int(vol))
+        if year is None or "english" not in href.lower():
+            continue  # other years, or Sinhala/Tamil versions
+        # first link per report wins
+        found.setdefault((year, int(num)), urljoin(LIST_URL, href))
+    return [
+        {"year": year, "volume": year - 1973, "number": number, "url": url}
+        for (year, number), url in sorted(found.items())
+    ]
 
 
 def record_check(http_status, available: bool, reports_found, note: str) -> None:
@@ -99,7 +127,7 @@ def fetch_list_page():
     max_active_runs=1,
     tags=["denguewatch", "ingest", "dengue"],
     params={"year": Param(None, type=[
-                          "null", "integer"], description="Year to fetch. Empty = current year")},
+                          "null", "integer"], description="Year to fetch. Empty = this year and last year")},
 )
 def download_wer_pdfs():
 
@@ -109,12 +137,11 @@ def download_wer_pdfs():
 
     @task
     def find_reports() -> list[dict]:
-        """Read the list page and collect English PDF links for the chosen year.
+        """Read the list page and collect English PDF links for the years we need.
         Site down  -> log it and return nothing (run stays green, nothing is downloaded).
         Site up but no links -> fail loudly (the website has probably changed)."""
-        context = get_current_context()
-        year = context["params"]["year"] or pendulum.now(TZ).year
-        volume = year - 1973
+        requested = get_current_context()["params"]["year"]
+        years = years_to_check(requested, pendulum.now(TZ))
 
         resp, status, note = fetch_list_page()
         if resp is None:
@@ -123,34 +150,29 @@ def download_wer_pdfs():
                   "Skipping today; tomorrow's run will try again.")
             return []
 
-        found = {}
-        for href, vol, num in LINK_RE.findall(resp.text):
-            if int(vol) != volume or "english" not in href.lower():
-                continue  # other years, or Sinhala/Tamil versions
-            found.setdefault(int(num), urljoin(LIST_URL, href)
-                             )  # first link per number wins
-
-        record_check(status, True, len(found),
-                     "ok" if found else "no report links found")
-        if not found:
+        reports = match_reports(resp.text, years)
+        record_check(status, True, len(reports),
+                     "ok" if reports else "no report links found")
+        if not reports:
             raise ValueError(
-                f"No Vol_{volume} English PDFs found on the page. Has the website changed?")
-        print(
-            f"Found {len(found)} reports for {year} (Vol {volume}): numbers {sorted(found)}")
-        return [{"year": year, "volume": volume, "number": n, "url": u} for n, u in sorted(found.items())]
+                f"No English PDFs found on the page for {years}. Has the website changed?")
+        for year in years:
+            # A new year has no reports for the first days: that is normal, not an error
+            numbers = [r["number"] for r in reports if r["year"] == year]
+            print(f"Found {len(numbers)} reports for {year} (Vol {year - 1973}): numbers {numbers}")
+        return reports
 
     @task
     def pick_new(reports: list[dict]) -> list[dict]:
         """Keep only reports we haven't downloaded yet (idempotent)."""
         if not reports:
             return []
-        year = reports[0]["year"]
-        have = {r[0] for r in PostgresHook(postgres_conn_id=CONN_ID).get_records(
-            "SELECT number FROM raw.wer_files WHERE year = %s;", parameters=(year,)
+        have = {(year, number) for year, number in PostgresHook(postgres_conn_id=CONN_ID).get_records(
+            "SELECT year, number FROM raw.wer_files;"
         )}
-        new = [r for r in reports if r["number"] not in have]
-        print(
-            f"Already have {len(have)}, new to download: {[r['number'] for r in new]}")
+        new = [r for r in reports if (r["year"], r["number"]) not in have]
+        labels = [f"{r['year']} No {r['number']:02d}" for r in new]
+        print(f"Already have {len(reports) - len(new)}, new to download: {labels}")
         return new
 
     @task(

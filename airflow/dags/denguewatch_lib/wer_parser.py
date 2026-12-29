@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta
 import pdfplumber
 
 TITLE_MARKER = "Distribution of Notified Diseases"
+FIRST_WER_YEAR = 2026  # weeks before this year come from the historical dataset
 MIN_NUMBERS = 20  # a real table row has ~30 numbers; tolerate a few empty cells
 _NUMBER = re.compile(r"^\d+(\.\d+)?$")  # 12 or 94.4
 
@@ -66,7 +67,7 @@ def parse_week(page_text):
     week = int(week_match.group(1))
     # The first reports of a year cover the last week of the previous year
     year = report_year - 1 if (week >= 50 and report_no <= 3) else report_year
-    if year != report_year:
+    if year < FIRST_WER_YEAR:
         raise WerOutOfScope(
             f"covers {year}-W{week:02d} (previous year, older Sat-Fri weeks); "
             f"{year} comes from the historical dataset"
@@ -207,3 +208,16 @@ def is_copy_of(previous, current):
     prev = {r["region"]: r["cases"] for r in previous["rows"]}
     cur = {r["region"]: r["cases"] for r in current["rows"]}
     return prev == cur and sum(cur.values()) > 0
+
+
+def find_copy_weeks(weeks):
+    """
+    (year, week) of every week that only repeats the week right before it.
+    Compares dates, so the last week of a year and week 1 of the next year are checked too.
+    """
+    ordered = sorted(weeks, key=lambda w: w["week_start"])
+    return {
+        (cur["year"], cur["week"])
+        for prev, cur in zip(ordered, ordered[1:])
+        if cur["week_start"] - prev["week_start"] == timedelta(days=7) and is_copy_of(prev, cur)
+    }
