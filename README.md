@@ -10,6 +10,8 @@ DengueWatch LK is an ELT pipeline that ingests the Epidemiology Unit's Weekly Ep
 
 **Live site:** https://denguewatch-lk-psi.vercel.app/
 
+**Full documentation:** [DengueWatch LK Documentation (PDF)](docs/DengueWatch%20LK%20Documentation.pdf)
+
 > This is a risk signal derived from provisional surveillance data. It is not a medical forecast or medical advice.
 
 ---
@@ -111,13 +113,14 @@ The PDF table is printed sideways and is rebuilt from character positions (pdfpl
 
 - all 26 health regions and the national total row are present;
 - regions sum to the national total, for weekly and year-to-date columns;
-- each region's year-to-date value grows by exactly its weekly value;
 - the week is derived from the report title and cross-checked against the typed date;
 - weeks identical to the previous week across all regions are rejected as copy errors.
 
+A separate script, `scripts/check_region_growth.py`, confirms that each region's year-to-date value grows by exactly its weekly value. It is run by hand.
+
 These checks identified one duplicated week in the 2026 reports, which is excluded. Loaded 2026 totals agree with independent National Dengue Control Unit figures to within 1% before the excluded week.
 
-The warehouse is protected by 40 dbt tests. Exports and publishing have their own quality gates (25 districts, valid JSON), and every load is an idempotent upsert.
+The warehouse is protected by 31 dbt data tests. Exports and publishing have their own quality gates (25 districts, valid JSON), and every load is an idempotent upsert.
 
 ---
 
@@ -201,7 +204,7 @@ data/raw/                historical case snapshot
 frontend/                React site; public/data is written by the publishing DAG
 scripts/                 one-off exploration and validation scripts
 tests/                   pytest suite
-docs/                    method documentation
+docs/                    full documentation (PDF) and risk method
 .github/workflows/       CI
 ```
 
