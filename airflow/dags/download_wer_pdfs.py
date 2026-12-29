@@ -16,7 +16,7 @@ LIST_URL = "https://www.epid.gov.lk/weekly-epidemiological-report/weekly-epidemi
 PDF_DIR = Path("/opt/airflow/wer_pdfs")
 
 # Honest identification: who we are and how to reach us
-CONTACT = "YOUR-EMAIL-OR-REPO-URL"
+CONTACT = "https://github.com/VishvaSabeshkar/denguewatch-lk"
 HEADERS = {
     "User-Agent": f"DengueWatchLK/1.0 (non-commercial public-health portfolio project; contact: {CONTACT})"
 }
