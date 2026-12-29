@@ -1,0 +1,75 @@
+# Continuous Integration for DengueWatch LK.
+# Runs on every push and pull request (bot data-only commits are skipped).
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "frontend/public/data/**" # the bot's data commits don't need CI
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read # least privilege: read-only
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true # a newer push cancels the older run
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install ruff
+        run: pip install ruff
+      - name: Check for real bugs
+        run: ruff check --select E4,E7,E9,F airflow/dags tests scripts
+
+  pipeline:
+    name: Pipeline (Docker image, unit tests, dbt parse)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the Airflow + dbt image
+        run: docker build -t denguewatch-airflow:ci .
+
+      - name: Unit + DAG integrity tests (no network, no database)
+        run: >
+          docker run --rm --network none
+          -v "$PWD/airflow/dags:/opt/airflow/dags:ro"
+          -v "$PWD/tests:/opt/airflow/tests:ro"
+          denguewatch-airflow:ci
+          python -m pytest /opt/airflow/tests -q -p no:cacheprovider
+
+      - name: dbt parse (every model compiles)
+        run: >
+          docker run --rm --network none
+          -v "$PWD/dbt:/opt/airflow/dbt:ro"
+          -e DBT_HOST=localhost -e DBT_USER=ci -e DBT_PASSWORD=ci
+          denguewatch-airflow:ci
+          bash -c "cp -r /opt/airflow/dbt /tmp/dbt && cd /tmp/dbt && dbt parse --profiles-dir ."
+
+  frontend:
+    name: Frontend (build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install exact dependencies
+        run: npm ci
+      - name: Type-check and build
+        run: npm run build

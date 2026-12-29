@@ -243,3 +243,6 @@ desktop.ini
 
 # Airflow's local dashboard export (published to GitHub by the publish_dashboard DAG)
 exports/
+
+# VS Code extension runtime files (not part of the project)
+.github/modernize/
